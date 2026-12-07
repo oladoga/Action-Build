@@ -1172,6 +1172,37 @@ jobs:
             fi
           done
 
+      - name: Normalize gki_defconfig for the pinned Kleaf target
+        working-directory: kernel_workspace/kernel_platform/common
+        run: |
+          # The first Kleaf run emitted this equivalent savedefconfig layout.
+          # Keep its validation enabled and verify effective options in the final Image.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("arch/arm64/configs/gki_defconfig")
+          lines = path.read_text().splitlines()
+          implicit = {
+              "CONFIG_KALLSYMS_ALL=y", "CONFIG_KSU=y", "CONFIG_KSU_SUSFS=y",
+              "CONFIG_KSU_SUSFS_SUS_PATH=y", "CONFIG_KSU_SUSFS_SUS_MAP=y",
+              "CONFIG_KSU_SUSFS_SUS_MOUNT=y", "CONFIG_KSU_SUSFS_SUS_KSTAT=y",
+              "CONFIG_KSU_SUSFS_SPOOF_UNAME=y", "CONFIG_KSU_SUSFS_ENABLE_LOG=y",
+              "CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y",
+              "CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y",
+              "CONFIG_KSU_SUSFS_OPEN_REDIRECT=y", "CONFIG_BPF=y",
+              "CONFIG_UPROBES=y", "CONFIG_DEBUG_INFO_BTF_MODULES=y",
+              "CONFIG_BPF_EVENTS=y", "CONFIG_TMPFS_XATTR=y",
+          }
+          ordered = {
+              "CONFIG_LIBNVDIMM=y": "CONFIG_KPM=y",
+              "CONFIG_TMPFS=y": "CONFIG_TMPFS_POSIX_ACL=y",
+          }
+          for anchor, option in ordered.items():
+              lines.remove(option)
+              lines.insert(lines.index(anchor) + 1, option)
+          path.write_text("\n".join(line for line in lines if line not in implicit) + "\n")
+          PY
+
       - name: Disable GPUEB
         if: ${{ env.KERNEL_VERSION == '5.10' && startsWith(env.CPU, 'mt') }}
         run: |
