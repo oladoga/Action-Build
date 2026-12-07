@@ -1491,6 +1491,7 @@ jobs:
           fi
           mkdir -p bundle
           cp "$config" bundle/kernel.config
+          cp "$GITHUB_WORKSPACE/AnyKernel3/Image" bundle/Image.pre-kpm
           cp "$RUNNER_TEMP/waffle-manifest.xml" bundle/source-manifest.xml
           printf 'kernel_release=%s\n' "$release" > bundle/build-sources.txt
 
