@@ -6,7 +6,7 @@ on:
         type: choice
         description: "配置文件//Configuration file"
         required: true
-        default: oneplus_15
+        default: "oneplus_12_b"
         options:
           - oneplus_nord_n30_se_5g_v
           - oneplus_10r_v
@@ -69,7 +69,7 @@ on:
         type: choice
         description: "SUSFS模块下载调用方向//SUSFS module branch"
         required: true
-        default: N/A
+        default: "N/A"
         options:
           - CI
           - Release
@@ -78,7 +78,7 @@ on:
         type: choice
         description: "内核模块实现方式//Kernel module implementation method"
         required: true
-        default: KPM
+        default: "KPM"
         options:
           - KPM
           - KPN
@@ -87,22 +87,22 @@ on:
         type: string
         description: "回退SUSFS(输入哈希或次数或-1关闭)//Rollback SUSFS (Enter commit hash, count, or -1 to disable)"
         required: false
-        default: ""
+        default: "6d4da32f5c429585e237b7bcbaca3086681488af"
       DYNAMIC_REPO:
         type: string
         description: "动态清单仓库所有者//Manifest repository owner"
         required: true
-        default: "Numbersf"
+        default: "OnePlusOSS"
       BUILD_TIME:
         type: string
         description: "自定义构建时间(输入F使用UTCT或-1关闭)//Custom build time (Enter F to use UTCT, or -1 to disable)"
         required: false
-        default: "Wed Jul 15 11:18:49 UTC 2026"
+        default: "-1"
       KSU_META:
         type: string
         description: "管理器分支名(必填)/内置分支名(必填)/自定义版本标识(留空不修改)/回退分支提交哈希版本(留空不修改)//Manager Branch name (Required) / Builtin branch name (Required) / Custom version identifier (Leave blank to not modify) / Rollback branch commit hash version (Leave blank to not modify)"
         required: false
-        default: "main/builtin/Numbersf/"
+        default: "main/builtin//4bec532dd447e2852aa8932afa768255350c103a"
       LZ4_UPDATE:
         type: boolean
         description: "是否升级LZ4到上游最新？//Upgrade LZ4 to the latest upstream?"
@@ -117,7 +117,7 @@ on:
         type: string
         description: "自定义内核后缀(不输入使用RAND_STR或-1关闭)//Custom kernel suffix (Leave blank to use RAND_STR, or -1 to disable)"
         required: false
-        default: ""
+        default: "-1"
       RESUBLEVEL:
         description: "自定义内核等级欺骗(SUBLEVEL)//Custom kernel SUBLEVEL spoofing"
         required: false
@@ -126,22 +126,22 @@ on:
         type: boolean
         description: "是否启用极速构建？//Enable ultra-fast build?"
         required: true
-        default: true
+        default: false
       LSM_BBG:
         type: boolean
         description: "是否启用关键分区写入保护模块(BBG)？//Enable critical partition write protection module (BBG)?"
         required: true
-        default: true
+        default: false
       NETFILTER:
         type: boolean
         description: "是否启用网络功能拓展(NETFILTER)？//Enable network feature extensions (NETFILTER)?"
         required: true
-        default: true
+        default: false
       CCM:
         type: boolean
         description: "是否启用网络拥塞控制与管理机制(BBRv1+BBRv3+ECN)？//Enable network congestion control and management mechanism (BBRv1+BBRv3+ECN)?"
         required: true
-        default: true
+        default: false
       NOMOUNT:
         type: boolean
         description: "是否添加NoMount挂载元模块？//Add NoMount metamodule?"
@@ -181,7 +181,7 @@ on:
         type: boolean
         description: "是否停用此次缓存？//Disable caching for this build?"
         required: true
-        default: false
+        default: true
 
 jobs:
   build:
@@ -208,37 +208,64 @@ jobs:
           REMOVE_CODEQL: 'true'
         run: bash scripts/maximize-build-space.sh
 
+      - name: Check reviewed waffle inputs
+        env:
+          FILE: ${{ inputs.FILE }}
+          SUSFS_CI: ${{ inputs.SUSFS_CI }}
+          KPM: ${{ inputs.KPM }}
+          SUSFS_META: ${{ inputs.SUSFS_META }}
+          DYNAMIC_REPO: ${{ inputs.DYNAMIC_REPO }}
+          BUILD_TIME: ${{ inputs.BUILD_TIME }}
+          KSU_META: ${{ inputs.KSU_META }}
+          ZRAM: ${{ inputs.ZRAM }}
+          SUFFIX: ${{ inputs.SUFFIX }}
+          RESUBLEVEL: ${{ inputs.RESUBLEVEL }}
+          LZ4_UPDATE: ${{ inputs.LZ4_UPDATE }}
+          FAST_BUILD: ${{ inputs.FAST_BUILD }}
+          LSM_BBG: ${{ inputs.LSM_BBG }}
+          NETFILTER: ${{ inputs.NETFILTER }}
+          CCM: ${{ inputs.CCM }}
+          NOMOUNT: ${{ inputs.NOMOUNT }}
+          UNICODE_BYPASS: ${{ inputs.UNICODE_BYPASS }}
+          SCHED_HMBIRD: ${{ inputs.SCHED_HMBIRD }}
+          DROID_SPACES: ${{ inputs.DROID_SPACES }}
+          RE_KERNEL: ${{ inputs.RE_KERNEL }}
+          SUSFS_DEV: ${{ inputs.SUSFS_DEV }}
+          SPACE_NOCLEAN: ${{ inputs.SPACE_NOCLEAN }}
+          BUILD_NOCACHE: ${{ inputs.BUILD_NOCACHE }}
+        run: |
+          [[ "$FILE" == 'oneplus_12_b' ]] || { echo "::error::Unexpected input FILE"; exit 1; }
+          [[ "$SUSFS_CI" == 'N/A' ]] || { echo "::error::Unexpected input SUSFS_CI"; exit 1; }
+          [[ "$KPM" == 'KPM' ]] || { echo "::error::Unexpected input KPM"; exit 1; }
+          [[ "$SUSFS_META" == '6d4da32f5c429585e237b7bcbaca3086681488af' ]] || { echo "::error::Unexpected input SUSFS_META"; exit 1; }
+          [[ "$DYNAMIC_REPO" == 'OnePlusOSS' ]] || { echo "::error::Unexpected input DYNAMIC_REPO"; exit 1; }
+          [[ "$BUILD_TIME" == '-1' ]] || { echo "::error::Unexpected input BUILD_TIME"; exit 1; }
+          [[ "$KSU_META" == 'main/builtin//4bec532dd447e2852aa8932afa768255350c103a' ]] || { echo "::error::Unexpected input KSU_META"; exit 1; }
+          [[ "$ZRAM" == '0/lz4kd/8589934592' ]] || { echo "::error::Unexpected input ZRAM"; exit 1; }
+          [[ "$SUFFIX" == '-1' ]] || { echo "::error::Unexpected input SUFFIX"; exit 1; }
+          [[ "$RESUBLEVEL" == '' ]] || { echo "::error::Unexpected input RESUBLEVEL"; exit 1; }
+          [[ "$LZ4_UPDATE" == 'false' ]] || { echo "::error::Unexpected input LZ4_UPDATE"; exit 1; }
+          [[ "$FAST_BUILD" == 'false' ]] || { echo "::error::Unexpected input FAST_BUILD"; exit 1; }
+          [[ "$LSM_BBG" == 'false' ]] || { echo "::error::Unexpected input LSM_BBG"; exit 1; }
+          [[ "$NETFILTER" == 'false' ]] || { echo "::error::Unexpected input NETFILTER"; exit 1; }
+          [[ "$CCM" == 'false' ]] || { echo "::error::Unexpected input CCM"; exit 1; }
+          [[ "$NOMOUNT" == 'false' ]] || { echo "::error::Unexpected input NOMOUNT"; exit 1; }
+          [[ "$UNICODE_BYPASS" == 'false' ]] || { echo "::error::Unexpected input UNICODE_BYPASS"; exit 1; }
+          [[ "$SCHED_HMBIRD" == 'false' ]] || { echo "::error::Unexpected input SCHED_HMBIRD"; exit 1; }
+          [[ "$DROID_SPACES" == 'false' ]] || { echo "::error::Unexpected input DROID_SPACES"; exit 1; }
+          [[ "$RE_KERNEL" == 'false' ]] || { echo "::error::Unexpected input RE_KERNEL"; exit 1; }
+          [[ "$SUSFS_DEV" == 'false' ]] || { echo "::error::Unexpected input SUSFS_DEV"; exit 1; }
+          [[ "$SPACE_NOCLEAN" == 'false' ]] || { echo "::error::Unexpected input SPACE_NOCLEAN"; exit 1; }
+          [[ "$BUILD_NOCACHE" == 'true' ]] || { echo "::error::Unexpected input BUILD_NOCACHE"; exit 1; }
+
       - name: Configure Git
         run: |
           git config --global user.name "Numbersf"
           git config --global user.email "263623064@qq.com"
           mkdir kernel_workspace && cd kernel_workspace
 
-          UPSTREAM_REPO="Numbersf/Action-Build"
-          UPSTREAM_BRANCH="SukiSU-Nova"
-          SELF_REPO="${{ github.repository }}"
-          SELF_BRANCH="${{ github.ref_name }}"
-
-          USE_REPO="$UPSTREAM_REPO"
-          USE_BRANCH="$UPSTREAM_BRANCH"
-
-          if [ "${SELF_REPO,,}" != "${UPSTREAM_REPO,,}" ]; then
-            git clone --filter=blob:none --no-checkout "https://github.com/${SELF_REPO}.git" -b "$SELF_BRANCH" probe
-            cd probe
-            git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
-            git fetch --filter=blob:none upstream "$UPSTREAM_BRANCH"
-
-            AHEAD=$(git rev-list --no-merges --count "upstream/${UPSTREAM_BRANCH}..HEAD")
-            echo "fork 独有的非 Merge 提交数: $AHEAD"
-
-            if [ "$AHEAD" -gt 0 ]; then
-              USE_REPO="$SELF_REPO"
-              USE_BRANCH="$SELF_BRANCH"
-            fi
-            cd .. && rm -rf probe
-          fi
-          echo "使用仓库: $USE_REPO @ $USE_BRANCH"
-          git clone "https://github.com/${USE_REPO}.git" -b "$USE_BRANCH" Action-Build
+          mkdir Action-Build
+          cp -a "$GITHUB_WORKSPACE"/{lib,patches,scripts,ZRAM.zip} Action-Build/
 
       - name: Extract Manifest Info
         id: extract_info
@@ -260,58 +287,11 @@ jobs:
           echo "FILE_CONF=$FILE_CONF" >> $GITHUB_ENV
           echo "FILE_BASE=$FILE_BASE" >> $GITHUB_ENV
 
-          # 动态调用源码清单仓库，仓库优先级：1️⃣ OnePlusOSS → 2️⃣ Dynamic → 3️⃣ Appendix
-          DYNAMIC_REPO_INPUT="${{ github.event.inputs.DYNAMIC_REPO }}"
-          declare -A REPOS
-          REPOS["OnePlusOSS"]="OnePlusOSS|kernel_manifest"
-          REPOS["Dynamic"]="${DYNAMIC_REPO_INPUT}|kernel_manifest"
-          REPOS["Appendix"]="Numbersf|Kernel_Manifest_Appendix"
-
-          FOUND_REPO=""
-          FOUND_BRANCH=""
-
-          check_repo() {
-            local ENTRY=$1
-            local OWNER=${ENTRY%%|*}
-            local REPO_NAME=${ENTRY##*|}
-
-            echo "🌐 尝试拉取 ${OWNER}/${REPO_NAME} 分支列表..."
-            BRANCHES=$(git ls-remote --heads https://github.com/${OWNER}/${REPO_NAME}.git | sed 's|.*refs/heads/||')
-
-            if [[ -z "$BRANCHES" ]]; then
-              echo "⚠️ ${OWNER}/${REPO_NAME} 分支列表获取失败，请尝试重新运行工作流。"
-              return 1
-            fi
-            for BRANCH in $BRANCHES; do
-              XML_URL="https://raw.githubusercontent.com/${OWNER}/${REPO_NAME}/${BRANCH}/${FILE}.xml"
-              README_URL="https://raw.githubusercontent.com/${OWNER}/${REPO_NAME}/${BRANCH}/README.md"
-
-              if curl -sf --head "$XML_URL" >/dev/null; then
-                echo "✅ 在 ${OWNER}/${REPO_NAME} 找到 ${FILE}.xml (分支: ${BRANCH})"
-                curl -s -o "$XML_PATH" "$XML_URL"
-                curl -s -o "$README_PATH" "$README_URL" || true
-
-                FOUND_REPO="$OWNER"
-                FOUND_REPO_NAME="$REPO_NAME"
-                FOUND_BRANCH="$BRANCH"
-
-                return 0
-              fi
-            done
-            return 1
-          }
-          if ! check_repo "${REPOS["OnePlusOSS"]}"; then
-            if ! check_repo "${REPOS["Dynamic"]}"; then
-              check_repo "${REPOS["Appendix"]}"
-            fi
-          fi
-          if [[ -z "$FOUND_REPO" || ! -s "$XML_PATH" ]]; then
-            echo "❌ 无法在任何仓库中找到 ${FILE}.xml"
-            exit 8
-          fi
-          echo "MANIFEST_REPO=$FOUND_REPO" >> "$GITHUB_ENV"
-          echo "MANIFEST_REPO_NAME=$FOUND_REPO_NAME" >> "$GITHUB_ENV"
-          echo "MANIFEST_BRANCH=$FOUND_BRANCH" >> "$GITHUB_ENV"
+          MANIFEST_COMMIT=bf362d8ccad9730190ae038922e886f5c3c7171f
+          MANIFEST_URL="https://raw.githubusercontent.com/OnePlusOSS/kernel_manifest/$MANIFEST_COMMIT"
+          curl -fsSL "$MANIFEST_URL/oneplus_12_b.xml" -o "$XML_PATH"
+          curl -fsSL "$MANIFEST_URL/README.md" -o "$README_PATH"
+          echo "MANIFEST_COMMIT=$MANIFEST_COMMIT" >> "$GITHUB_ENV"
 
           # 解析 revision 字符串
           REVISION=$(grep -oP '<project[^>]+revision="\K[^"]+' "$XML_PATH" | head -n1 || true)
@@ -430,7 +410,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          export APT_PACKAGES="python3 git curl libelf-dev build-essential flex bison libssl-dev libncurses-dev lz4 zlib1g-dev libxml2-utils rsync unzip gawk dos2unix kmod libdw-dev elfutils dwarves"
+          export APT_PACKAGES="python3 git curl libelf-dev build-essential flex bison libssl-dev libncurses-dev lz4 zlib1g-dev libxml2-utils rsync zip unzip gawk dos2unix kmod libdw-dev elfutils dwarves"
           bash "$GITHUB_WORKSPACE/kernel_workspace/Action-Build/scripts/cache_apt_pkgs.sh" ~/.apt-pkg-cache
 
       - name: Setup Kotlin
@@ -491,14 +471,41 @@ jobs:
           FILE: ${{ github.event.inputs.FILE }}
         run: |
           cd kernel_workspace
-          mkdir -p .repo/manifests
-          cp "$GITHUB_WORKSPACE/.repo/manifests_fallback/${FILE}.xml" ".repo/manifests/${FILE}.xml"
-          BASE_URL="https://github.com/${MANIFEST_REPO}/${MANIFEST_REPO_NAME}.git"
+          export LOCKED_MANIFEST_DIR="$RUNNER_TEMP/waffle-manifest"
+          mkdir -p "$LOCKED_MANIFEST_DIR"
+          export PINNED_MANIFEST="$GITHUB_WORKSPACE/.repo/manifests_fallback/oneplus_12_b.xml"
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
 
-          echo "使用$MANIFEST_REPO/$MANIFEST_REPO_NAME($MANIFEST_BRANCH)初始化仓库..."
-          repo init -u "$BASE_URL" -b "$MANIFEST_BRANCH" -m "${FILE}.xml" --depth=1 --no-clone-bundle --no-tags
-          sed -i -e '/prebuilts\/asuite"/{/ks-kernel\.lnx\.5\.0\.r3-rel/d}' -e '/tools\/tradefederation\/prebuilts"/{/ks-kernel\.lnx\.5\.0\.r3-rel/d}' ".repo/manifests/${FILE}.xml"
-          repo sync -c -j$(nproc) --no-clone-bundle --no-tags --force-sync
+          tree = ET.parse(os.environ["PINNED_MANIFEST"])
+          pins = {
+              "android_kernel_common_oneplus_sm8650": "ebdd1643cfdbf719fb59c6573ce0abe6e794a5cc",
+              "android_kernel_oneplus_sm8650": "b2696d4a2bda11cb74de35f839ef0cf6ccc1b9cb",
+              "android_kernel_modules_and_devicetree_oneplus_sm8650": "c951f93ec63fbee49d468ee2f9d93ac0e807da67",
+          }
+          for project in tree.getroot().findall("project"):
+              if project.get("remote") == "origin":
+                  project.set("upstream", "refs/heads/" + project.attrib["revision"])
+                  project.set("revision", pins.pop(project.attrib["name"]))
+          if pins:
+              raise SystemExit(f"Missing OnePlus source projects: {pins}")
+          # repo rejects duplicate checkout paths. Keep the final pinned build-tools entry.
+          root = tree.getroot()
+          tools = [p for p in root.findall("project") if p.get("path") == "kernel_platform/prebuilts/build-tools"]
+          for project in tools[:-1]:
+              root.remove(project)
+          tree.write(os.path.join(os.environ["LOCKED_MANIFEST_DIR"], "default.xml"), encoding="utf-8", xml_declaration=True)
+          PY
+          git -C "$LOCKED_MANIFEST_DIR" init -q -b main
+          git -C "$LOCKED_MANIFEST_DIR" add default.xml
+          git -C "$LOCKED_MANIFEST_DIR" commit -qm 'Lock OnePlus 12 source manifest'
+          repo init -u "file://$LOCKED_MANIFEST_DIR" -b main --depth=1 --no-clone-bundle --no-tags
+          repo sync -c -j"$(nproc)" --no-clone-bundle --no-tags --force-sync
+          test "$(git -C kernel_platform/common rev-parse HEAD)" = ebdd1643cfdbf719fb59c6573ce0abe6e794a5cc
+          test "$(git -C kernel_platform/msm-kernel rev-parse HEAD)" = b2696d4a2bda11cb74de35f839ef0cf6ccc1b9cb
+          test "$(git rev-parse HEAD)" = c951f93ec63fbee49d468ee2f9d93ac0e807da67
+          repo manifest -r -o "$RUNNER_TEMP/waffle-manifest.xml"
 
           KERNEL_REPOS=""
           KERNEL_REPOS_PATH=$(find . -type f -name "build.config.msm.common" | head -n 1)
@@ -511,21 +518,15 @@ jobs:
             echo "❎ 未找到 build.config.msm.common，可能是天玑清单或纯 Kleaf 构建结构"
           fi
 
-          # 移除 ABI 保护
-          for dir in kernel_platform/common kernel_platform/$KERNEL_REPOS; do
-            if [ -e "$dir/BUILD.bazel" ]; then
-              sed -i '/^[[:space:]]*"protected_exports_list"[[:space:]]*:[[:space:]]*"android\/abi_gki_protected_exports_aarch64",$/d' "$dir/BUILD.bazel"
-            fi
-            rm -f "$dir/android/abi_gki_protected_exports_"* 2>/dev/null || echo "No protected exports in $dir"
-          done
-
-          # 移除构建审查
-          if grep -q 'check_defconfig' kernel_platform/common/build.config.gki; then
-            sed -i 's/check_defconfig//' kernel_platform/common/build.config.gki
-          fi
-          if grep -q 'check_defconfig = None,' kernel_platform/build/kernel/kleaf/common_kernels.bzl; then
-            sed -i 's/check_defconfig = None,/check_defconfig = "disabled",/' kernel_platform/build/kernel/kleaf/common_kernels.bzl
-            sed -i 's/if check_defconfig == None:/if False:  # check_defconfig == None:/' kernel_platform/build/kernel/kleaf/common_kernels.bzl
+      - name: Fix OnePlus 12 first-stage scheduler export
+        working-directory: kernel_workspace/kernel_platform/common
+        run: |
+          # OnePlusOSS/android_kernel_common_oneplus_sm8650#42
+          export_pattern='^[[:space:]]*EXPORT_SYMBOL_GPL\(test_task_ux\);[[:space:]]*$'
+          sed -i -E "/$export_pattern/d" block/blk-mq.c
+          if grep -Eq "$export_pattern" block/blk-mq.c; then
+            echo "::error::Duplicate test_task_ux export remains"
+            exit 1
           fi
 
       - name: Kernel Version Handling
@@ -703,7 +704,8 @@ jobs:
           [[ -n "$KSU_CUSTOM_TAG" ]] && echo "自定义版本标识: $KSU_CUSTOM_TAG" || echo "自定义版本标识: 未启用"
           [[ -n "$MANUAL_HASH" ]] && echo "手动指定 hash: $MANUAL_HASH" || echo "手动指定 hash: 未启用"
 
-          curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/${KSU_MANAGER_BRANCH}/kernel/setup.sh" | bash -s "$KSU_BUILTIN_BRANCH"
+          curl -fsSL "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/$MANUAL_HASH/kernel/setup.sh" -o nova-setup.sh
+          sh nova-setup.sh "$MANUAL_HASH"
           if [ -d common/drivers ]; then
             DRV=common/drivers
           else
@@ -713,14 +715,11 @@ jobs:
           echo "KSU_DIR=$KSU_DIR" >> "$GITHUB_ENV"
           cd "$KSU_DIR"
 
-          # 如果指定了手动 hash，就切换到该提交
-          if [[ -n "$MANUAL_HASH" ]]; then
-            git fetch origin "$KSU_BUILTIN_BRANCH" --depth=50
-            git checkout "$MANUAL_HASH"
-            SHORT_HASH=${MANUAL_HASH:0:8}
-          fi
-
-          KSU_VERSION_TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/SukiSU-Nova/SukiSU-Nova/releases/latest | sed -E 's#.*/tag/v?##' | grep -E '^[0-9]+(\.[0-9]+)*$' || true); KSU_VERSION_TAG=$(printf '%s\n' "$KSU_VERSION_TAG" "3.0.0" | sort -V | tail -n1)
+          test "$(git rev-parse HEAD)" = "$MANUAL_HASH"
+          SHORT_HASH=${MANUAL_HASH:0:8}
+          echo "NOVA_KERNEL_COMMIT=$MANUAL_HASH" >> "$GITHUB_ENV"
+          grep -Eq 'KERNEL_SU_UAPI_VERSION[,[:space:]=]+6\b' kernel/include/uapi/supercall.h
+          KSU_VERSION_TAG=3.0.0
           echo "KSU_VERSION_TAG=$KSU_VERSION_TAG" >> $GITHUB_ENV
 
           GIT_HASH=$(git rev-parse --short HEAD)
@@ -794,6 +793,7 @@ jobs:
             git clone https://github.com/Numbersf/lz4_oplus.git
           fi
           git clone https://github.com/SukiSU-Nova/SukiSU_patch.git
+          git -C SukiSU_patch checkout --detach 4ee085a39e3c95e44c9cac7af040e83bf926e6fa
           cd kernel_platform
           if [ "${{ github.event.inputs.SUSFS_META }}" != "-1" ]; then
             echo "正在拉取susfs补丁"
@@ -1066,6 +1066,10 @@ jobs:
           else
             kcfg_set "CONFIG_KSU_SUSFS=n"
           fi
+
+          for setting in BPF BPF_SYSCALL BPF_JIT UPROBES DEBUG_INFO_BTF DEBUG_INFO_BTF_MODULES BPF_EVENTS; do
+            kcfg_set "CONFIG_$setting=y"
+          done
 
           # TMPFS配置*
           kcfg_set "CONFIG_TMPFS_XATTR=y"
@@ -1439,7 +1443,8 @@ jobs:
 
       - name: Make AnyKernel3
         run: |
-          git clone https://github.com/Numbersf/AnyKernel3 --depth=1
+          git clone https://github.com/Numbersf/AnyKernel3
+          git -C AnyKernel3 checkout --detach 47f23f7ece3ef212a392ec9ea5466e5f0b55d3c7
           rm -rf ./AnyKernel3/.git
           mkdir -p kernel_workspace/kernel_platform/out/Final-Image-Find/
           image_path=""
@@ -1465,6 +1470,38 @@ jobs:
             cp "$image_path" kernel_workspace/kernel_platform/out/Final-Image-Find/Image
           fi
 
+      - name: Verify built-in features and BTF before KPM
+        run: |
+          set -euo pipefail
+          platform="$GITHUB_WORKSPACE/kernel_workspace/kernel_platform"
+          config="$RUNNER_TEMP/waffle-final.config"
+          bash "$platform/common/scripts/extract-ikconfig" "$GITHUB_WORKSPACE/AnyKernel3/Image" > "$config"
+          for setting in BPF BPF_SYSCALL BPF_JIT UPROBES DEBUG_INFO_BTF DEBUG_INFO_BTF_MODULES BPF_EVENTS KSU KSU_SUSFS KPM; do
+            if ! grep -Fx "CONFIG_$setting=y" "$config"; then
+              echo "::error::Final Image is missing CONFIG_$setting=y"
+              exit 1
+            fi
+          done
+          release=$(python3 -c 'import re, sys; print(re.search(rb"Linux version (6\.1\.141-[^\x00\s]+)", open(sys.argv[1], "rb").read())[1].decode())' AnyKernel3/Image)
+          [[ "$release" == 6.1.141-android14-11-* ]]
+          found=false
+          while IFS= read -r -d '' elf; do
+            if LC_ALL=C grep -aqF "Linux version $release " "$elf" &&
+                readelf -SW "$elf" | awk '$2 == ".BTF" || $3 == ".BTF" { found=1 } END { exit !found }'; then
+              echo "Verified .BTF in $elf ($release)"
+              found=true
+              break
+            fi
+          done < <(find -L "$platform/out" "$platform/common/out" -name vmlinux -type f -print0 2>/dev/null)
+          if [[ "$found" != true ]]; then
+            echo "::error::No matching vmlinux with .BTF for $release"
+            exit 1
+          fi
+          mkdir -p bundle
+          cp "$config" bundle/kernel.config
+          cp "$RUNNER_TEMP/waffle-manifest.xml" bundle/source-manifest.xml
+          printf 'kernel_release=%s\n' "$release" > bundle/build-sources.txt
+
       - name: Apply KPX and Replace Image
         if: ${{ github.event.inputs.KPM != 'N/A' }}
         run: |
@@ -1482,69 +1519,48 @@ jobs:
             chmod +x ./kptools-linux
             ./kptools-linux -p -i ./Image -k ./kpimg-linux -o ./oImage
           fi
+          test -s oImage
+          if cmp -s Image oImage; then
+            echo "::error::KPM output is identical to the unpatched Image"
+            exit 1
+          fi
           mv -f oImage Image
+          bash "$GITHUB_WORKSPACE/kernel_workspace/kernel_platform/common/scripts/extract-ikconfig" Image > "$RUNNER_TEMP/waffle-kpm.config"
+          cmp "$RUNNER_TEMP/waffle-final.config" "$RUNNER_TEMP/waffle-kpm.config"
           cp Image "${GITHUB_WORKSPACE}/AnyKernel3/Image"
 
-      - name: Download Latest SUSFS Module from CI
-        if: ${{ github.event.inputs.SUSFS_CI == 'CI' && github.event.inputs.SUSFS_META != '-1' }}
-        continue-on-error: true
+      - name: Package AnyKernel3 and verified companion releases
         run: |
-          LATEST_RUN_ID=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/sidex15/susfs4ksu-module/actions/runs?status=success&event=push" | jq -r '.workflow_runs[] | select(.head_branch == "v1.5.2+") | .id' | head -n 1)
-          if [ -z "$LATEST_RUN_ID" ]; then
-            echo "No successful run found for branch v1.5.2+"
-          else
-            ARTIFACT_URL=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/sidex15/susfs4ksu-module/actions/runs/$LATEST_RUN_ID/artifacts" | jq -r '.artifacts[0].archive_download_url')
-            if [ -n "$ARTIFACT_URL" ]; then
-              curl -L -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -o ksu_module_susfs_1.5.2+_CI.zip "$ARTIFACT_URL"
-              cp ksu_module_susfs_1.5.2+_CI.zip ./AnyKernel3/
-            else
-              echo "Failed to fetch artifact URL"
-            fi
-          fi
+          set -euo pipefail
+          download() {
+            local url="$1" filename="$2" digest="$3"
+            curl -fsSL --retry 3 "$url" -o "bundle/$filename"
+            printf '%s  %s\n' "$digest" "bundle/$filename" | sha256sum --check
+          }
+          download 'https://github.com/SukiSU-Nova/SukiSU-Nova/releases/download/v3.0.0/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk' \
+            'SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk' '1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85'
+          download 'https://github.com/frknkrc44/HMA-OSS/releases/download/oss-177/HMA-OSS-ZYGISK-oss-177-release.zip' \
+            'HMA-OSS-ZYGISK-oss-177-release.zip' 'fad6d3224398f09ad2fbbd52ee5328b9b38fc6ad65d751cb6a8e8acfec1fd770'
+          download 'https://github.com/sidex15/susfs4ksu-module/releases/download/v1.5.2%2B_R28/ksu_module_susfs_1.5.2%2B.zip' \
+            'ksu_module_susfs_1.5.2+.zip' 'abcd6bf456ea8189298d9e496faa440201d90e4f0bd93b83c0527589001c9376'
+          download 'https://github.com/gojue/ecapture/releases/download/v2.12.1/ecapture-v2.12.1-android-arm64.tar.gz' \
+            'ecapture-v2.12.1-android-arm64.tar.gz' '859ffa940874f7803ac2c4b040e41adf046ec86d2e2241af34365993187b8d37'
+          (cd AnyKernel3 && zip -qr ../bundle/AnyKernel3.zip .)
+          {
+            printf 'manifest=%s\nnova_builtin=%s\n' "$MANIFEST_COMMIT" "$NOVA_KERNEL_COMMIT"
+            printf '%s\n' 'manager_tag=v3.0.0' 'manager_commit=c60f21b9e00e35e898f8d21e0612465b76b9beec' 'core_uapi_version=6'
+            printf 'susfs=%s\n' '${{ inputs.SUSFS_META }}'
+            printf '%s\n' 'kpm_patch=4ee085a39e3c95e44c9cac7af040e83bf926e6fa' 'anykernel3=47f23f7ece3ef212a392ec9ea5466e5f0b55d3c7'
+          } >> bundle/build-sources.txt
+          (cd bundle && sha256sum ./* > "$RUNNER_TEMP/waffle-sha256")
+          mv "$RUNNER_TEMP/waffle-sha256" bundle/SHA256SUMS
 
-      - name: Download Latest SUSFS Module from Release
-        if: ${{ github.event.inputs.SUSFS_CI == 'Release' && github.event.inputs.SUSFS_META != '-1' }}
-        continue-on-error: true
-        run: |
-          wget -O ksu_module_susfs_1.5.2+_Release.zip https://github.com/sidex15/ksu_module_susfs/releases/latest/download/ksu_module_susfs_1.5.2+.zip
-          cp ksu_module_susfs_1.5.2+_Release.zip ./AnyKernel3/
-
-      - name: Download Latest SukiSU-Nova APK from CI
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          MANAGER_ARTIFACT=Manager
-
-          echo "Using branch: $KSU_MANAGER_BRANCH"
-          echo "Downloading artifact: $MANAGER_ARTIFACT"
-
-          run_id=$(gh api "repos/SukiSU-Nova/SukiSU-Nova/actions/workflows/build-manager.yml/runs?branch=$KSU_MANAGER_BRANCH&status=success&event=push&per_page=1" --jq '.workflow_runs[0].id' || echo "")
-
-          if [[ -z "$run_id" ]]; then
-            echo "No successful workflow run found on branch $KSU_MANAGER_BRANCH. Skipping download."
-            exit 0
-          fi
-          artifact_url=$(gh api "repos/SukiSU-Nova/SukiSU-Nova/actions/runs/$run_id/artifacts" | jq -r ".artifacts[] | select(.name == \"$MANAGER_ARTIFACT\") | .archive_download_url" | head -n1)
-
-          if [[ -z "$artifact_url" ]]; then
-            echo "No artifact '$MANAGER_ARTIFACT' found in run $run_id. Skipping download."
-            exit 0
-          fi
-          echo "Downloading from: $artifact_url"
-          curl -fL -H "Authorization: token $GITHUB_TOKEN" -o "${MANAGER_ARTIFACT}.zip" "$artifact_url"
-          unzip -j "${MANAGER_ARTIFACT}.zip" "*.apk" -d ./AnyKernel3/
-
-      - name: Set zip Suffix
-        id: suffix
-        run: |
-          echo "value=${{ env.ZRAM_ALGO_U && format('_{0}', env.ZRAM_ALGO_U) || '' }}${{ github.event.inputs.KPM == 'KPM' && '_KPM' || github.event.inputs.KPM == 'KPN' && '_KPN' || '' }}${{ github.event.inputs.LSM_BBG == 'true' && '_BBG' || '' }}_ILH${{ github.event.inputs.SCHED_HMBIRD== 'true' && '_HMBIRD' || '' }}${{ github.event.inputs.DROID_SPACES== 'true' && '_DS' || '' }}${{ github.event.inputs.RE_KERNEL == 'true' && '_REKER' || '' }}${{ github.event.inputs.LZ4_UPDATE == 'true' && '_LZ4UPD' || '' }}" >> $GITHUB_OUTPUT
-
-      - name: Upload AnyKernel3
+      - name: Upload OnePlus 12 build bundle
         uses: actions/upload-artifact@v7
         with:
-          name: AnyKernel3_SukiSUNova_${{ env.KSUVER }}_${{ steps.extract_info.outputs.value }}(${{ env.CKERNEL_VERSION }})${{ steps.suffix.outputs.value }}
-          path: ./AnyKernel3/*
+          name: waffle-6.1.141-nova-susfs-kpm
+          path: bundle/
+          if-no-files-found: error
 
       - name: Extract and Process ZRAM Module
         if: startsWith(github.event.inputs.ZRAM, '1/')
