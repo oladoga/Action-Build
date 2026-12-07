@@ -243,7 +243,7 @@ jobs:
           DROID_SPACES: ${{ (github.event_name == 'push' && 'false' || inputs.DROID_SPACES) }}
           RE_KERNEL: ${{ (github.event_name == 'push' && 'false' || inputs.RE_KERNEL) }}
           SUSFS_DEV: ${{ (github.event_name == 'push' && 'false' || inputs.SUSFS_DEV) }}
-          SPACE_NOCLEAN: ${{ inputs.SPACE_NOCLEAN }}
+          SPACE_NOCLEAN: ${{ github.event_name == 'push' && 'false' || inputs.SPACE_NOCLEAN }}
           BUILD_NOCACHE: ${{ (github.event_name == 'push' && 'true' || inputs.BUILD_NOCACHE) }}
         run: |
           [[ "$FILE" == 'oneplus_12_b' ]] || { echo "::error::Unexpected input FILE"; exit 1; }
