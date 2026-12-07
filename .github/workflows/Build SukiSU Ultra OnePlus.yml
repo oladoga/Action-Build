@@ -208,6 +208,12 @@ jobs:
           REMOVE_CODEQL: 'true'
         run: bash scripts/maximize-build-space.sh
 
+      - name: Restore checkout on the build volume
+        if: ${{ inputs.SPACE_NOCLEAN == false }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
       - name: Check reviewed waffle inputs
         env:
           FILE: ${{ inputs.FILE }}
